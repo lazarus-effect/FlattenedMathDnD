@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Flattened Math System — D&D 2024, reimagined at a Level-2 ceiling</title>
+<style>
+  :root{
+    --bg:#1c1a17; --panel:#26231f; --panel2:#2f2b26; --ink:#ece3d4; --muted:#9c9384;
+    --accent:#c0392b; --accent2:#d4a857; --line:#403a32; --good:#7fb069; --warn:#e0a83b;
+    --parch:#f4ead6; --parch2:#eaddc2; --parchink:#2a1a10; --parchred:#7a200f;
+    --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+    --serif:"Iowan Old Style","Palatino Linotype",Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);line-height:1.6;
+    background-image:radial-gradient(circle at 20% 0%,#221f1b 0,#1c1a17 55%);}
+  a{color:var(--accent2);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* ---- top nav ---- */
+  nav.bar{position:sticky;top:0;z-index:20;background:rgba(22,20,17,.92);backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:6px 18px;flex-wrap:wrap;
+    align-items:center;font-family:var(--mono);font-size:11.5px;letter-spacing:.5px}
+  nav.bar .brand{color:var(--accent2);font-weight:700;text-transform:uppercase;margin-right:6px}
+  nav.bar a{color:var(--muted);text-transform:uppercase}
+  nav.bar a:hover{color:var(--ink);text-decoration:none}
+
+  /* ---- hero ---- */
+  header.hero{padding:70px 24px 60px;text-align:center;border-bottom:2px solid var(--accent);
+    background:linear-gradient(180deg,#2a2622,#1d1a16);position:relative;overflow:hidden}
+  .hero .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--accent2);margin-bottom:14px}
+  .hero h1{font-size:clamp(34px,6vw,60px);margin:0;letter-spacing:.5px;line-height:1.05;color:var(--parch)}
+  .hero h1 .red{color:var(--accent)}
+  .hero .tag{font-size:clamp(16px,2.4vw,21px);color:var(--ink);max-width:680px;margin:20px auto 0;font-style:italic}
+  .hero .promise{margin:26px auto 0;max-width:620px;font-size:15px;color:var(--muted)}
+  .hero .promise b{color:var(--accent2)}
+
+  /* ---- layout ---- */
+  main{max-width:880px;margin:0 auto;padding:0 22px 80px}
+  section{padding:52px 0 8px;border-top:1px solid var(--line)}
+  section:first-of-type{border-top:none}
+  .secnum{font-family:var(--mono);font-size:13px;color:var(--accent);letter-spacing:2px}
+  h2{font-size:clamp(26px,4vw,34px);margin:6px 0 4px;color:var(--parch);letter-spacing:.3px}
+  h3{font-size:20px;color:var(--accent2);margin:30px 0 6px}
+  h4{font-size:15px;color:var(--ink);margin:18px 0 4px;font-family:var(--mono);text-transform:uppercase;letter-spacing:1px}
+  p{margin:10px 0}
+  .lead{font-size:18px;color:#d8cfbe}
+  em,i{color:#e4dac8}
+  strong,b{color:var(--ink)}
+
+  /* ---- callout formula ---- */
+  .formula{background:#15130f;border-left:3px solid var(--accent2);border-radius:0 6px 6px 0;
+    padding:12px 16px;margin:16px 0;font-family:var(--mono);font-size:14px;color:var(--parch);overflow-x:auto}
+  .formula .lbl{color:var(--accent2);font-size:11px;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:4px}
+
+  .note{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:13px 16px;margin:16px 0;font-size:14.5px;color:#cfc6b6}
+  .note b{color:var(--accent2)}
+
+  /* ---- card grids ---- */
+  .grid{display:grid;gap:14px;margin:20px 0}
+  .grid.g2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .grid.g3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+  .card{background:linear-gradient(180deg,#2a2622,#231f1b);border:1px solid var(--line);border-radius:10px;
+    padding:16px 18px;transition:border-color .15s,transform .15s}
+  .card:hover{border-color:var(--accent2);transform:translateY(-2px)}
+  .card .k{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--accent2)}
+  .card .v{font-size:24px;color:var(--parch);margin:4px 0 6px;font-weight:600}
+  .card .d{font-size:13.5px;color:var(--muted)}
+  .card h4{margin-top:0;color:var(--accent2)}
+  .card p{font-size:14px;margin:6px 0 0;color:#cfc6b6}
+
+  /* ---- tables (parchment) ---- */
+  .tablewrap{overflow-x:auto;margin:18px 0}
+  table{border-collapse:collapse;width:100%;background:linear-gradient(180deg,var(--parch),var(--parch2));
+    color:var(--parchink);border-radius:8px;overflow:hidden;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  caption{caption-side:top;text-align:left;font-family:var(--mono);font-size:11px;text-transform:uppercase;
+    letter-spacing:1px;color:var(--muted);margin-bottom:7px}
+  th,td{padding:8px 12px;text-align:left;border-bottom:1px solid #cbb68f}
+  thead th{background:#9a2b16;color:#fff;font-variant:small-caps;letter-spacing:.5px;font-size:13px}
+  tbody tr:nth-child(even){background:rgba(122,32,15,.05)}
+  tbody tr:last-child td{border-bottom:none}
+  td .hi{color:var(--parchred);font-weight:700}
+  .center{text-align:center}
+
+  /* ---- the three-choice / mode strip ---- */
+  .modes{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:20px 0}
+  .mode{border:1px solid var(--line);border-radius:10px;padding:16px;background:#231f1b}
+  .mode .tt{font-size:17px;color:var(--accent2);font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .mode .tt svg{flex:none}
+  .mode p{font-size:13.5px;color:#cfc6b6;margin:0}
+
+  /* ---- step list ---- */
+  ol.steps{counter-reset:s;list-style:none;padding:0;margin:18px 0}
+  ol.steps li{position:relative;padding:6px 0 14px 46px;border-left:1px solid var(--line);margin-left:16px}
+  ol.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:-16px;top:2px;
+    width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-family:var(--mono);
+    font-weight:700;display:flex;align-items:center;justify-content:center}
+  ol.steps li b{color:var(--accent2)}
+
+  .divider{text-align:center;color:var(--line);margin:40px 0 0;font-size:18px}
+
+  footer{max-width:880px;margin:0 auto;padding:30px 22px 60px;border-top:2px solid var(--accent);
+    color:var(--muted);font-size:13px;text-align:center}
+  footer b{color:var(--accent2)}
+
+  .pill{display:inline-block;font-family:var(--mono);font-size:11px;background:rgba(192,57,43,.16);
+    color:var(--accent2);padding:2px 9px;border-radius:11px;margin:2px 4px 2px 0}
+  .svgwrap{margin:24px 0;text-align:center}
+  .svgcap{font-size:12.5px;color:var(--muted);margin-top:6px;font-style:italic}
+</style>
+</head>
+<body>
+
+<nav class="bar">
+  <span class="brand">❖ Flattened Math</span>
+  <a href="#why">Why</a>
+  <a href="#idea">The Idea</a>
+  <a href="#players">Players</a>
+  <a href="#monsters">Monsters</a>
+  <a href="#damage">Damage</a>
+  <a href="#toolkit">Toolkit</a>
+  <a href="#tool">The Converter</a>
+</nav>
+
+<header class="hero">
+  <div class="eyebrow">A house ruleset for Dungeons &amp; Dragons 2024</div>
+  <h1>The <span class="red">Flattened</span> Math System</h1>
+  <p class="tag">D&amp;D 2024, re-tuned so the numbers stop ballooning — and the game stays sharp, tactical, and deadly at every level.</p>
+  <p class="promise">One promise drives everything: characters keep gaining <b>options</b>. They stop gaining <b>bigger numbers</b>.</p>
+</header>
+
+<main>
+
+<!-- ================= WHY ================= -->
+<section id="why">
+  <div class="secnum">01 — THE PROBLEM</div>
+  <h2>Why flatten anything?</h2>
+  <p class="lead">High-level D&amp;D drowns in math. By the back half of a campaign, characters and monsters are juggling enormous hit-point pools and enormous damage at the same time.</p>
+  <p>Two things break at once. <b>HP bloat</b>: a fight becomes a slow grind through hundreds of hit points, and initiative-to-initiative play turns into bookkeeping. <b>Rocket-tag</b>: damage scales so high that whoever lands the first big hit usually wins, so positioning and clever tactics matter less than raw numbers. The bigger the numbers get, the more the <em>texture</em> of the game — the choices, the risk, the terrain — gets buried under arithmetic.</p>
+
+  <div class="svgwrap">
+    <svg viewBox="0 0 640 250" width="100%" style="max-width:640px" role="img" aria-label="Power growth: vanilla curve climbs steeply, flattened line stays low">
+      <!-- axes -->
+      <line x1="50" y1="210" x2="610" y2="210" stroke="var(--line)" stroke-width="1.5"/>
+      <line x1="50" y1="20" x2="50" y2="210" stroke="var(--line)" stroke-width="1.5"/>
+      <text x="330" y="240" fill="var(--muted)" font-size="12" text-anchor="middle" font-family="var(--mono)">CHARACTER LEVEL  1 → 20</text>
+      <text x="22" y="120" fill="var(--muted)" font-size="12" text-anchor="middle" font-family="var(--mono)" transform="rotate(-90 22 120)">RAW POWER</text>
+      <!-- vanilla curve -->
+      <path d="M55,205 C200,200 320,150 420,90 S560,30 605,25" fill="none" stroke="var(--accent)" stroke-width="3"/>
+      <text x="500" y="55" fill="var(--accent)" font-size="13" font-family="var(--serif)">Vanilla D&amp;D</text>
+      <!-- flat line -->
+      <path d="M55,205 C90,190 110,182 150,180 L605,178" fill="none" stroke="var(--accent2)" stroke-width="3"/>
+      <text x="430" y="168" fill="var(--accent2)" font-size="13" font-family="var(--serif)">Flattened — the Level-2 ceiling</text>
+      <circle cx="150" cy="180" r="4" fill="var(--accent2)"/>
+    </svg>
+    <div class="svgcap">In the flattened game, raw numbers level off almost immediately. Everything after that is new <em>abilities</em>, not bigger digits.</div>
+  </div>
+</section>
+
+<!-- ================= THE IDEA ================= -->
+<section id="idea">
+  <div class="secnum">02 — THE BIG IDEA</div>
+  <h2>Lock the game at a Level-2 power ceiling</h2>
+  <p class="lead">Pick an early-game power level — roughly a level-2 character — and freeze the raw numbers there. Forever.</p>
+  <p>Hit points, proficiency, attack bonuses, save DCs, damage: all of it stops climbing. What keeps growing is everything that makes a character interesting — new class features, spells, maneuvers, and utility. This is <b>horizontal progression</b>: a level-15 party isn't tankier or hittier than a level-2 party, they simply have far more <em>tools</em> and ways to use them. Combat stays fast (small HP pools resolve quickly) and lethal (a careless move can still get you killed), so tactics and terrain matter again.</p>
+
+  <h3>The fixed constants</h3>
+  <p>Almost everything reduces to a handful of frozen levers. When a number isn't defined elsewhere, it defaults to these.</p>
+  <div class="grid g3">
+    <div class="card"><div class="k">Proficiency Bonus</div><div class="v">+2</div><div class="d">Permanent. Never scales with level — for players <em>or</em> monsters.</div></div>
+    <div class="card"><div class="k">Player Hit Points</div><div class="v">Max @ L1 &amp; L2</div><div class="d">Then frozen. You never gain HP again from levelling.</div></div>
+    <div class="card"><div class="k">Monster AC</div><div class="v">13–16</div><div class="d">A tight band set by Challenge Rating, never a flat wall.</div></div>
+    <div class="card"><div class="k">Attack &amp; DCs</div><div class="v">mod +2</div><div class="d">Built from the attacking stat plus the frozen +2 proficiency.</div></div>
+    <div class="card"><div class="k">Magic dice modifiers</div><div class="v">±1</div><div class="d">Rolled bonus dice from items/buffs flatten to a static ±1.</div></div>
+    <div class="card"><div class="k">Hit Dice</div><div class="v">Still gained</div><div class="d">Earned every level and spent on short rests — endurance, not power.</div></div>
+  </div>
+</section>
+
+<!-- ================= PLAYERS ================= -->
+<section id="players">
+  <div class="secnum">03 — CONVERTING CHARACTERS</div>
+  <h2>How players change</h2>
+  <p class="lead">Your character sheet barely moves — what changes is that the numbers on it stop growing, and a single elegant combat rule reshapes how multiple attacks work.</p>
+
+  <h3>Health &amp; proficiency</h3>
+  <p>You take <b>maximum hit points at level 1, maximum again at level 2, and then your HP is frozen</b> for the rest of the campaign. Proficiency sits at <b>+2</b> permanently. You still earn a Hit Die every level — but it's spent on short rests for endurance, not added to a growing pool. The squishiest casters end up near <b>16 HP</b>; that number matters a lot once you see the monster damage bands.</p>
+
+  <h3>The One-Hit Limit</h3>
+  <p>This is the keystone rule, and it applies to <b>everyone — players and monsters alike</b>. On your turn, you can only successfully land <b>one</b> attack-roll hit on any single creature. Got extra attacks from Extra Attack, two-weapon fighting, or a spell? Each extra attack must instead do one of three things:</p>
+  <div class="modes">
+    <div class="mode">
+      <div class="tt">⚔ Cleave</div>
+      <p>Aim the extra attack at a <b>different</b> creature. This is how multi-attackers spread pressure across the battlefield instead of deleting one target.</p>
+    </div>
+    <div class="mode">
+      <div class="tt">🎯 Reliability</div>
+      <p>If your first attack <b>missed</b>, spend the extra attack to try that same target again. Consistency instead of overkill.</p>
+    </div>
+    <div class="mode">
+      <div class="tt">💥 Follow-Through</div>
+      <p>If your first attack <b>hit</b>, give up the extra swing for a flat damage bonus (<span class="pill">+1 d4/d6</span><span class="pill">+2 d8/d10</span><span class="pill">+3 d12 / 2d6</span>), stackable by forgoing more attacks.</p>
+    </div>
+  </div>
+  <p class="note">Why it works: because no one can stack multiple hits onto a single victim in one turn, per-hit damage can stay flavorful and even <em>scary</em> without spiralling into rocket-tag. The same three choices govern cantrip extra dice (at levels 5 / 11 / 17) and keep Sneak Attack capped at a flat <b>2d6</b>.</p>
+
+  <h3>Magic, kept potent but bounded</h3>
+  <p>Spell damage is capped by level on a matrix that deliberately front-loads the early levels, so casters reliably out-damage a basic martial swing without exploding at high level. Healing keeps simple baselines (<i>Healing Word</i> 1d4 + mod, <i>Cure Wounds</i> 1d8 + mod, upcasting steps the die up a size). Temporary HP is multiplied by <b>0.4</b>. Vertical "+X to hit/damage" magic items lose the bonus and trade it for <em>utility</em> — bypassing resistances, new damage types, light, and so on.</p>
+  <div class="tablewrap">
+    <table>
+      <caption>Spell Damage Matrix — target averages by spell level</caption>
+      <thead><tr><th>Spell level</th><th>Single target</th><th>Example dice</th><th>Area (AoE)</th><th>Example dice</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>~13.5</td><td>3d8</td><td>~9.0</td><td>2d8</td></tr>
+        <tr><td>2</td><td>~16.5</td><td>3d10</td><td>~10.5</td><td>3d6</td></tr>
+        <tr><td>3</td><td>~17.5</td><td>5d6</td><td>~11.0</td><td>2d10</td></tr>
+        <tr><td>4</td><td>~19.5</td><td>3d12</td><td>~13.5</td><td>3d8</td></tr>
+        <tr><td>5</td><td>~21.0</td><td>6d6</td><td>~14.0</td><td>4d6</td></tr>
+        <tr><td>6</td><td>~22.5</td><td>5d8</td><td>~16.5</td><td>3d10</td></tr>
+        <tr><td>7</td><td>~25.0</td><td>7d6</td><td>~18.0</td><td>4d8</td></tr>
+        <tr><td>8</td><td>~26.0</td><td>4d12</td><td>~19.0</td><td>3d12</td></tr>
+        <tr><td>9</td><td>~28.0</td><td>8d6</td><td>~21.0</td><td>6d6</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================= MONSTERS ================= -->
+<section id="monsters">
+  <div class="secnum">04 — CONVERTING MONSTERS</div>
+  <h2>How monsters change</h2>
+  <p class="lead">Every monster stat follows one principle: <b>keep the creature's identity, freeze the scaler.</b> We don't redesign monsters — we translate the printed stat block, stat by stat.</p>
+
+  <h3>Hit points — the Hit-Dice band</h3>
+  <p>Vanilla monster HP is really just <span class="formula" style="display:inline;border:none;padding:2px 6px">Hit-Dice count × (die average + Con)</span>, where the die type comes from <b>Size</b> and only the <b>number of Hit Dice</b> scales with CR. So we keep the intrinsic parts and freeze the scaler: compress the creature's own Hit-Dice count into a tight 2–7 band, then rebuild.</p>
+  <div class="formula"><span class="lbl">Flattened HP</span>compressed Hit Dice × (size-die average + Con modifier)&nbsp;&nbsp;— minimum 1 HP per die</div>
+  <div class="grid g2">
+    <div class="tablewrap" style="margin:0">
+      <table>
+        <caption>Compression band — vanilla HD → flat HD</caption>
+        <thead><tr><th>Vanilla HD</th><th>Flat</th><th>Tier</th></tr></thead>
+        <tbody>
+          <tr><td>1–2</td><td class="center"><span class="hi">2</span></td><td>Chaff (goblins, orcs)</td></tr>
+          <tr><td>3–5</td><td class="center"><span class="hi">3</span></td><td>Minions (bugbears)</td></tr>
+          <tr><td>6–9</td><td class="center"><span class="hi">4</span></td><td>Bruisers (ogres, trolls)</td></tr>
+          <tr><td>10–13</td><td class="center"><span class="hi">5</span></td><td>Elites (young dragons)</td></tr>
+          <tr><td>14–18</td><td class="center"><span class="hi">6</span></td><td>Heavies (adult dragons)</td></tr>
+          <tr><td>19+</td><td class="center"><span class="hi">7</span></td><td>Apex (ancients, Tarrasque)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tablewrap" style="margin:0">
+      <table>
+        <caption>The result across the CR ladder</caption>
+        <thead><tr><th>Monster</th><th>CR</th><th>Flat HP</th></tr></thead>
+        <tbody>
+          <tr><td>Goblin</td><td>1/4</td><td class="center">7</td></tr>
+          <tr><td>Ogre</td><td>2</td><td class="center">34</td></tr>
+          <tr><td>Hill Giant</td><td>5</td><td class="center">53</td></tr>
+          <tr><td>Lich</td><td>21</td><td class="center"><span class="hi">45</span></td></tr>
+          <tr><td>Adult Red Dragon</td><td>17</td><td class="center">95</td></tr>
+          <tr><td>Ancient Red Dragon</td><td>24</td><td class="center">137</td></tr>
+          <tr><td>Tarrasque</td><td>30</td><td class="center">144</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="note">Two things fall out for free. Con is left <b>uncapped</b>, so a superhuman bruiser keeps a fat per-die value while a frail caster stays fragile — the <b>Lich is a deliberate 45 HP at CR 21</b>, a glass cannon whose threat lives in its spells, not its hit points. And because there's no dividing by CR, apex monsters scale themselves up to ~135–145 HP — no special "boss bonus" needed.</p>
+
+  <h3>Armor Class — a band, with identity preserved</h3>
+  <p>Instead of one flat AC for everyone, a monster's printed AC is translated into the <b>13–16</b> band while keeping its <em>relative</em> armor identity. CR sets the base step; being notably armored or unarmored for your CR nudges it ±1.</p>
+  <div class="formula"><span class="lbl">Flattened AC</span>min( 13 + CR-step + armor-texture , &nbsp;printed AC )</div>
+  <p>The <b>ceiling rule</b> — <code style="font-family:var(--mono);color:var(--accent2)">min(formula, printed)</code> — is the recurring trick of the whole system: the formula can only ever pull a number <em>down</em>, never up. So a heavily-plated knight lands at the top of the band, while an intentional glass cannon like a Gelatinous Cube (printed AC 6) stays gloriously easy to hit.</p>
+
+  <h3>Saves, skills &amp; initiative — the proficiency freeze</h3>
+  <p>The same +2 freeze the players use. A monster's attribute modifiers stay <b>uncapped</b> and carry all the variance; proficiency just adds a fixed step on top.</p>
+  <div class="grid g3">
+    <div class="card"><h4>Saves</h4><p>Proficient = mod <b>+2</b>; non-proficient = raw mod.</p></div>
+    <div class="card"><h4>Skills</h4><p>Proficient = mod <b>+2</b>; expert = mod <b>+4</b>; else raw mod.</p></div>
+    <div class="card"><h4>Initiative</h4><p>Dex mod, <b>+2</b> if proficient or <b>+4</b> if expert.</p></div>
+  </div>
+  <p>This creates a useful split with no extra effort: <b>mental saves stay low even on apex monsters</b> (the Tarrasque sits around Wis/Cha +2, Int −2), so charm, fear, and banishment remain viable against <em>anything</em> — while <b>physical saves on giants and dragons run high</b> (+8 to +10), letting them shrug off AoE and forced movement, exactly as they should.</p>
+
+  <h3>Offense — attack bonuses &amp; ability DCs</h3>
+  <p>Both an attack bonus and a special ability's save DC are built from <code style="font-family:var(--mono);color:var(--accent2)">8/0 + proficiency + ability mod</code>. Freezing proficiency at +2 is therefore a single subtraction — and you never have to figure out which stat powers a DC:</p>
+  <div class="formula"><span class="lbl">Flattened attack or DC</span>printed value − the monster's proficiency bonus + 2</div>
+  <p>Apex physical monsters can still reach ~+12 to hit and ~DC 19 — above what a player can match. That's intentional, and it <em>doesn't</em> cause rocket-tag, because damage per round is already hard-capped. A big attack bonus only makes a monster <b>reliable</b>, not deadlier.</p>
+</section>
+
+<!-- ================= DAMAGE ================= -->
+<section id="damage">
+  <div class="secnum">05 — THE HEART OF IT: MONSTER DAMAGE</div>
+  <h2>Spread, Focused &amp; Burst</h2>
+  <p class="lead">Monster damage is translated from the creature's <b>own printed numbers</b> into three ceilings — never a "what a CR X should do" budget, and never attribute-based. And monsters obey the One-Hit Limit too: that's what makes big per-hit numbers safe.</p>
+
+  <div class="modes">
+    <div class="mode">
+      <div class="tt">
+        <svg width="22" height="22" viewBox="0 0 22 22"><circle cx="4" cy="11" r="2.4" fill="var(--accent)"/><circle cx="11" cy="5" r="2.4" fill="var(--accent)"/><circle cx="18" cy="13" r="2.4" fill="var(--accent)"/><path d="M2,20 L4,11 M2,20 L11,5 M2,20 L18,13" stroke="var(--accent2)" stroke-width="1.3" fill="none"/></svg>
+        Spread
+      </div>
+      <p>A normal <b>Multiattack</b>: the full round's damage, divided across the creature's attacks and delivered <b>one hit per target</b> via Cleave. Wide pressure — no single PC takes more than one hit.</p>
+    </div>
+    <div class="mode">
+      <div class="tt">
+        <svg width="22" height="22" viewBox="0 0 22 22"><circle cx="16" cy="11" r="3.4" fill="var(--accent)"/><path d="M2,11 L12,11" stroke="var(--accent2)" stroke-width="3" fill="none"/><path d="M9,7 L13,11 L9,15" stroke="var(--accent2)" stroke-width="2" fill="none"/></svg>
+        Focused
+      </div>
+      <p>Forgo the Multiattack for <b>one huge hit</b> on a single target, carrying that attack's rider effects. It also gives up the Reliability re-roll — all-or-nothing. This is how even an Owlbear can murder a careless wizard.</p>
+    </div>
+    <div class="mode">
+      <div class="tt">
+        <svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="9" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="2 2"/><circle cx="11" cy="11" r="2" fill="var(--accent2)"/><circle cx="6" cy="7" r="1.4" fill="var(--accent)"/><circle cx="16" cy="8" r="1.4" fill="var(--accent)"/><circle cx="8" cy="16" r="1.4" fill="var(--accent)"/><circle cx="15" cy="15" r="1.4" fill="var(--accent)"/></svg>
+        Burst
+      </div>
+      <p>A save-for-half <b>area</b> attack (breath weapon, Mind Blast). Per-target damage is kept deliberately low — it hits the whole party at once, so it softens and pressures rather than wiping. Exempt from the One-Hit Limit.</p>
+    </div>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <caption>Monster damage bands by Challenge Rating</caption>
+      <thead><tr><th>CR band</th><th>Spread (round)</th><th>Focused (one hit)</th><th>Burst (per target)</th></tr></thead>
+      <tbody>
+        <tr><td>1/8 – 1</td><td colspan="3" class="center"><em>vanilla — printed damage unchanged (the “identity zone”)</em></td></tr>
+        <tr><td>2 – 4</td><td class="center hi">15</td><td class="center">14</td><td class="center">6</td></tr>
+        <tr><td>5 – 9</td><td class="center hi">20</td><td class="center">17</td><td class="center">8</td></tr>
+        <tr><td>10 – 14</td><td class="center hi">24</td><td class="center">20</td><td class="center">10</td></tr>
+        <tr><td>15 – 19</td><td class="center hi">28</td><td class="center">23</td><td class="center">11</td></tr>
+        <tr><td>20 – 24</td><td class="center hi">32</td><td class="center">26</td><td class="center">13</td></tr>
+        <tr><td>25 – 30</td><td class="center hi">36</td><td class="center">29</td><td class="center">14</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Each band is a <b>ceiling</b> — <code style="font-family:var(--mono);color:var(--accent2)">min(band, the creature's own printed)</code> — so a weak-for-its-CR monster keeps its real number and we only ever tone down. The whole curve is anchored to real data: a CR-5 monster's vanilla round is about 36, and that's where the top of the chart lands; nothing in the flattened game ever hits harder per round than a vanilla CR-5.</p>
+  <p class="note"><b>Why Burst stays so low.</b> The squishiest PC has ~16 HP. A breath weapon hits the whole party at once, so a faithful "breath ≈ a full melee round to everyone" would simply be an instant TPK in compressed HP. The Burst column is sized to ≈ a single Spread hit — enough to soften the group and set up a Focused kill, not to end the fight outright.</p>
+</section>
+
+<!-- ================= TOOLKIT ================= -->
+<section id="toolkit">
+  <div class="secnum">06 — THE CONVERSION TOOLKIT</div>
+  <h2>Porting any spell, attack, or monster</h2>
+  <p class="lead">Three little engines, used in order, translate <em>any</em> existing number into the flat band without redesigning it.</p>
+  <ol class="steps">
+    <li><b>Scale the total.</b> Take the vanilla average and rescale it to the flattened baseline for its level or CR.</li>
+    <li><b>Preserve the feel.</b> Keep each effect's ratio of guaranteed-to-random damage, so swingy attacks stay swingy and reliable ones stay reliable.</li>
+    <li><b>Snap to dice.</b> Match the new target average to the nearest real dice expression on the Dice-Picker table.</li>
+  </ol>
+  <h4>Worked example — Disintegrate</h4>
+  <p>Vanilla <i>Disintegrate</i> is <b>10d6 + 40</b> (average 75). Our 6th-level single-target target is <b>24</b>.</p>
+  <ol class="steps">
+    <li>New flat modifier: <code style="font-family:var(--mono);color:var(--accent2)">24 × (40 / 75) = 12.8</code> → <b>+13</b>.</li>
+    <li>Remaining dice: <code style="font-family:var(--mono);color:var(--accent2)">24 − 13 = 11</code> → the dice that average ~11 are <b>2d10</b>.</li>
+    <li>Result: <b>Flattened Disintegrate = 2d10 + 13</b> (average 24). Still swingy, still a finisher — just inside the ceiling.</li>
+  </ol>
+</section>
+
+<!-- ================= TOOL ================= -->
+<section id="tool">
+  <div class="secnum">07 — IN PRACTICE</div>
+  <h2>The companion converter</h2>
+  <p class="lead">You don't do any of this by hand. The <b>Flattened Monster Converter</b> does the arithmetic for you.</p>
+  <p>Paste a 2024 stat block — or <b>drag a PDF straight onto the page</b> — and it spits out the flattened block: rebuilt HP, banded AC, frozen saves/skills/initiative, converted attack bonuses and DCs, and all three damage modes (Spread / Focused / Burst), with the conversion math shown alongside so you can sanity-check every number. It runs entirely in your browser; nothing is uploaded anywhere.</p>
+  <p class="note">Ask your GM for the converter file (<b>Flattened-Monster-Converter.html</b>) — just open it in any browser and start dropping monsters in.</p>
+  <div class="divider">❖ ❖ ❖</div>
+</section>
+
+</main>
+
+<footer>
+  <p><b>The Flattened Math System</b> — a fan re-tuning of Dungeons &amp; Dragons 2024 toward a Level-2 power ceiling.</p>
+  <p>Keep gaining options. Stop gaining bigger numbers.</p>
+</footer>
+
+</body>
+</html>
